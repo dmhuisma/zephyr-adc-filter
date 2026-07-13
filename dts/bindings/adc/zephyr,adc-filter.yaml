@@ -1,0 +1,72 @@
+# Copyright (c) 2026 The ZMK Contributors
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Virtual ADC controller that filters samples from one or more source ADC
+  channels before returning them to consumers.
+
+  This allows existing consumers like adc-keys to use filtered samples by
+  targeting this node in io-channels.
+
+compatible: "zephyr,adc-filter"
+
+include: adc-controller.yaml
+
+properties:
+  "#io-channel-cells":
+    const: 1
+
+  io-channels:
+    type: phandle-array
+    required: true
+    description: |
+      Source ADC channels consumed by this filter controller. Each item maps to
+      one filtered output channel index.
+
+  moving-average-window:
+    type: int
+    default: 0
+    description: |
+      Number of back-to-back samples used for burst moving average.
+      Set to 0 to disable this filter.
+
+  median-window:
+    type: int
+    default: 0
+    description: |
+      Number of back-to-back samples used for burst median filtering.
+      Must be odd and >= 3 when enabled. Set to 0 to disable this filter.
+
+  iir-alpha-num:
+    type: int
+    default: 0
+    description: |
+      Numerator for an optional first-order IIR low-pass stage.
+      Disabled unless both iir-alpha-num and iir-alpha-den are non-zero.
+
+  iir-alpha-den:
+    type: int
+    default: 0
+    description: |
+      Denominator for an optional first-order IIR low-pass stage.
+      Must be greater than iir-alpha-num when enabled.
+
+  ref-internal-mv:
+    type: int
+    default: 0
+    description: |
+      Internal reference voltage in millivolts for this virtual controller.
+      Set this if child channels use ADC_REF_INTERNAL and consumers call
+      adc_ref_internal() on this node.
+
+  debug-channel-mask:
+    type: int
+    default: 0
+    description: |
+      Bitmask for enabling per-channel debug logs when
+      CONFIG_ZEPHYR_ADC_FILTER_DEBUG_VALUES is enabled.
+      Bit 0 controls filtered channel 0, bit 1 controls channel 1, etc.
+      A value of 0 disables debug logging for this instance.
+
+io-channel-cells:
+  - input

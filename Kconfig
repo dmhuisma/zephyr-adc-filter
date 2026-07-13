@@ -1,0 +1,50 @@
+
+DT_COMPAT_ZEPHYR_ADC_FILTER := zephyr,adc-filter
+
+menuconfig ZEPHYR_ADC_FILTER
+	bool "Zephyr ADC filter support"
+	default $(dt_compat_enabled,$(DT_COMPAT_ZEPHYR_ADC_FILTER))
+	help
+	  Enable the Zephyr ADC filter module. The module provides support for
+	  filtering ADC signals within Zephyr applications.
+
+if ZEPHYR_ADC_FILTER
+
+config ZEPHYR_ADC_FILTER_MAX_CHANNELS
+	int "Maximum filtered ADC channels per instance"
+	default 8
+	range 1 32
+	help
+	  Maximum number of channels exposed by a single zephyr,adc-filter
+	  devicetree instance. Increase this when an instance maps many
+	  source channels.
+
+config ZEPHYR_ADC_FILTER_MAX_WINDOW
+	int "Maximum burst filter window size"
+	default 15
+	range 1 255
+	help
+	  Maximum allowed window size for burst filters like moving average
+	  and median. Larger values increase stack/ram use.
+
+config ZEPHYR_ADC_FILTER_INIT_PRIORITY
+	int "ADC filter initialization priority"
+	default 85
+	help
+	  Initialization priority for zephyr,adc-filter instances.
+	  Keep this higher (later) than source ADC drivers so all dependencies
+	  are ready before filter init runs.
+
+config ZEPHYR_ADC_FILTER_DEBUG_VALUES
+	bool "Log raw and filtered ADC values"
+	default n
+	help
+	  When enabled, zephyr-adc-filter can log per-read raw and filtered
+	  values. Logging remains disabled per instance/channel unless the
+	  devicetree debug-channel-mask property enables specific channels.
+
+module = ZEPHYR_ADC_FILTER
+module-str = zephyr adc filter
+source "subsys/logging/Kconfig.template.log_config"
+
+endif

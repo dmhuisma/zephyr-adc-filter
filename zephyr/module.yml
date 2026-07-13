@@ -1,0 +1,9 @@
+# Delete all unused properties.
+
+# Give your module a name
+name: zephyr-adc-filter
+build:
+  cmake: .
+  kconfig: Kconfig
+  settings:
+    dts_root: .
